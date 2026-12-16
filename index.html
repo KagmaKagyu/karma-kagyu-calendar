@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karma Kagyu Calendar</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6b1414"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karma Kagyu Calendar</title>
 <style>
 :root{--bg:#f7f0e2;--card:#fffaf0;--ink:#3b2418;--mute:#806354;--red:#8b1e1e;--gold:#b8860b;--line:#e3d4b5}
 @media(prefers-color-scheme:dark){:root{--bg:#1c1210;--card:#2a1c18;--ink:#f3e7d3;--mute:#bda28f;--red:#d9665c;--gold:#e0b04a;--line:#4a352b}}
@@ -922,4 +922,4 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-s
  if(s.t)tab=+s.t;if(s.s){if(s.s=='0')sel=new Date(now);else sel.setDate(sel.getDate()+ +s.s)}
  if(s.m)view.setMonth(view.getMonth()+ +s.m);if(s.d){sel=new Date(+s.d);tab=0}draw()});
 draw();
-</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></body></html>
+</script></body></html>
