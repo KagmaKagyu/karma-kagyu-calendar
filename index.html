@@ -47,10 +47,12 @@ a.btn{display:inline-block;color:var(--red);font-size:14px;margin-top:4px}
 .dc{position:relative;min-height:72px;background:#fff;border-radius:8px;cursor:pointer;border:2px solid transparent}
 .dc b{position:absolute;left:4px;top:1px;font-weight:400;font-size:20px}
 .dc span{position:absolute;right:5px;bottom:2px;font-size:17px}
-.dc.su{color:#e00}.dc.pr{border-color:#e8a60d}.dc.ho{background:#e6450a;color:#fff}.dc.to{background:#e8c60d;color:#111}
+.dc.su{color:#e00}.dc.pr{border-color:#e8a60d}.dc.to{background:#e8c60d;color:#111}
 .dc.sel{border-color:#5a1212}.dc.to::after{content:"TODAY";position:absolute;left:0;right:0;top:32px;text-align:center;font-size:8px}
 .cl{display:flex;flex-wrap:wrap;gap:8px 16px;padding:10px 12px 14px;font-size:12px}
 .cl i{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:5px;background:#fff;border:2px solid #999}
+.lr{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;word-break:break-word}.lr button{padding:4px 10px}input{display:block;width:100%;font:15px system-ui;padding:10px;margin-bottom:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lr a{color:var(--red)}
 </style></head><body><main>
 <header><div class="m">ཀརྨ་པ་མཁྱེན་ནོ།</div><h1>KIBI Calendar</h1><div class="mute">Karmapa Khyenno 🙏</div></header>
 <nav></nav><div id="v"></div>
@@ -899,7 +901,7 @@ function info(d){const t=new TD(new Date(d.getFullYear(),d.getMonth(),d.getDate(
  return{t,lm,p:days.filter(x=>P[x]).map(x=>P[x]),a:[...fixed(d),...(lm?[]:A.filter(x=>x[0]==t.month&&days.includes(x[1])))]}}
 const f=(d,o)=>d.toLocaleDateString('en-GB',o),now=new Date();now.setHours(0,0,0,0);
 let sel=new Date(now),view=new Date(now.getFullYear(),now.getMonth(),1),tab=0;
-const v=document.getElementById('v'),nav=document.querySelector('nav'),T=[['🏠','Home'],['📅','Calendar'],['🪔','Sacred days'],['📜','Lineage'],['📿','Mala']];
+const v=document.getElementById('v'),nav=document.querySelector('nav'),T=[['🏠','Home'],['📅','Calendar'],['🪔','Sacred days'],['📜','Lineage'],['📚','Library']];
 
 const tn=x=>String(x).replace(/\d/g,c=>'༠༡༢༣༤༥༦༧༨༩'[c]);
 const MO=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
@@ -907,8 +909,10 @@ function moon(n){return n>=29?MO[0]:n<5?MO[1]:n<10?MO[2]:n<14?MO[3]:n<17?MO[4]:n
 function upcoming(){const o=[],d=new Date(now);for(let k=0;k<400;k++,d.setDate(d.getDate()+1))for(const x of info(d).a)if(!x[4]||k==0||d.getDate()==x[4].s)o.push({d:new Date(d),k,x});return o}
 function gcal(o){const z=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),e=new Date(o.d);e.setDate(e.getDate()+(o.x[4]?o.x[4].e-o.d.getDate()+1:1));return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('🪔 '+o.x[2])+'&dates='+z(o.d)+'/'+z(e)}
 function rows(l){return l.map(o=>`<div class="card row"><i>🪔</i><div><b>${o.x[2]}</b><small>${f(o.d,{day:'numeric',month:'long',year:'numeric'})}${o.x[4]?'':` · Tibetan ${o.x[0]}/${o.x[1]}`}</small>${o.x[3]?`<small>${o.x[3]}</small>`:''}<a class="btn" target="_blank" rel="noopener" href="${gcal(o)}">🔔 Add to my calendar</a></div><em>${o.k?o.k+' days':'Today'}</em></div>`).join('')}
-let n=0;try{n=+localStorage.getItem('mala')||0}catch{}
-function save(){try{localStorage.setItem('mala',n)}catch{}}
+let lib=[];try{lib=JSON.parse(localStorage.getItem('lib')||'[]')}catch{}
+function saveLib(){try{localStorage.setItem('lib',JSON.stringify(lib))}catch{}}
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TX=[['The Jewel Ornament of Liberation','Gampopa'],['The Life of Milarepa','Tsangnyön Heruka'],['The Hundred Thousand Songs of Milarepa','Milarepa'],['Aspiration Prayer of Mahamudra','3rd Karmapa, Rangjung Dorje']];
 function post(d,i){const e=i.a[0],p=i.p[0],n=e?e[2]:p?p[0]:'A day for Dharma';
  return `${p&&!e?p[1]:'🪷'} ${n}\n${f(d,{day:'numeric',month:'long',year:'numeric'})}\n\nLike a butter lamp kindled in the dark,\nmay the blessings of the Golden Rosary\nlight the heart of every being. 🕯️\n\n📿 ${p&&!e?p[2]:'Karmapa Khyenno'}\n\nMay all beings be free from suffering. 🙏\n\n#KarmaKagyu #Karmapa #Vajrayana #Dharma #Bhutan`}
 function card(d){const i=info(d),t=i.t;return `<div class="hero"><div class="moon">${moon(t.date)}</div><div>${f(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><b>Tibetan month ${t.month}${i.lm?' (leap)':''}, day ${t.date}</b><div class="tnh">བོད་ཟླ་ ${tn(t.month)} ཚེས་ ${tn(t.date)}</div></div><div class="card">
@@ -925,15 +929,19 @@ function draw(){nav.innerHTML=T.map((x,n)=>`<button data-t="${n}" class="${n==ta
   <div class="cm"><button data-m="-1" aria-label="Previous month">‹</button><div><strong>${f(view,{month:'long',year:'numeric'})}</strong><span>བོད་ཟླ་ ${[...ms].map(tn).join(' · ')}</span></div><button data-m="1" aria-label="Next month">›</button></div>
   <div class="cw">${W.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
   <div class="cg">${'<i></i>'.repeat(view.getDay())}${c}</div>
-  <div class="cl"><span><i></i>Regular</span><span><i style="background:#e8c60d;border-color:#e8c60d"></i>Today</span><span><i style="border-color:#e8a60d"></i>Practice day</span><span><i style="background:#e6450a;border-color:#e6450a"></i>Sacred day / event</span></div></div>
+  <div class="cl"><span><i></i>Regular</span><span><i style="background:#e8c60d;border-color:#e8c60d"></i>Today</span><span><i style="border-color:#e8a60d"></i>Practice day</span></div></div>
   <h3>This month</h3>${ev.join('')||'<p class="mute">No sacred days listed.</p>'}`}
  if(tab==2)h='<h3>Next 12 months</h3>'+rows(upcoming());
  if(tab==3)h=`<div class="card"><div class="big">The Golden Rosary</div><p>${L.join('<br>↓<br>')}</p></div><div class="card"><div class="big">The Gyalwang Karmapas</div><ol>${K.map((x,n)=>`<li value="${Math.min(n+1,17)}"><b>${x[0]}</b> <span class="mute">${x[1]}</span></li>`).join('')}</ol></div>`;
- if(tab==4)h=`<div class="c"><h3>Karmapa Khyenno</h3><div class="big">ཀརྨ་པ་མཁྱེན་ནོ།</div><button class="mala" data-c="1">${n%108}</button><p>Malas completed: <b>${Math.floor(n/108)}</b> · Total: <b>${n}</b></p><button data-c="-1">Undo</button></div>`;
+ if(tab==4)h=`<h3>Lineage texts</h3><div class="card">${TX.map(x=>`<p style="margin:6px 0">📖 <b>${x[0]}</b><br><span class="mute">${x[1]}</span></p>`).join('')}</div>
+  <h3>Official website</h3><div class="card"><a class="btn" target="_blank" rel="noopener" href="https://www.karmapa.org/">🌐 karmapa.org · H.H. the 17th Karmapa Thaye Dorje</a></div>
+  <h3>My library</h3><div class="card"><input id="lt" placeholder="Title, e.g. Morning prayer" maxlength="80"><input id="ll" placeholder="Link (optional), https://…" inputmode="url"><button data-add="1" style="width:100%">➕ Add to my library</button>
+  ${lib.map((x,i)=>`<div class="lr"><div>${x.l?`<a target="_blank" rel="noopener" href="${esc(x.l)}">${esc(x.t)}</a>`:`<b>${esc(x.t)}</b>`}</div><button data-del="${i}" aria-label="Remove">✕</button></div>`).join('')||'<p class="mute">Your saved prayers, teachings and links will appear here. They stay on this phone.</p>'}</div>`;
  v.innerHTML=h}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-s],[data-m],[data-d],[data-c],#cp');if(!b)return;const s=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-s],[data-m],[data-d],[data-add],[data-del],#cp');if(!b)return;const s=b.dataset;
  if(b.id=='cp'){const x=document.getElementById('tx'),ok=()=>b.textContent='✓ Copied',fb=()=>{x.select();b.textContent=document.execCommand('copy')?'✓ Copied':'Select the text and copy'};navigator.clipboard?navigator.clipboard.writeText(x.value).then(ok,fb):fb();return}
- if(s.c){n=Math.max(0,n+ +s.c);save();if(n&&n%108==0&&navigator.vibrate)navigator.vibrate(200)}
+ if(s.add){const t=document.getElementById('lt').value.trim();let l=document.getElementById('ll').value.trim();if(l&&!/^https?:\/\//i.test(l))l='https://'+l;if(!t&&!l)return;lib.push({t:t||l,l:/^https?:\/\/[^\s]+$/i.test(l)?l:''});saveLib()}
+ if(s.del!==undefined){lib.splice(+s.del,1);saveLib()}
  if(s.t)tab=+s.t;if(s.s){if(s.s=='0')sel=new Date(now);else sel.setDate(sel.getDate()+ +s.s)}
  if(s.m)view.setMonth(view.getMonth()+ +s.m);if(s.d){sel=new Date(+s.d);tab=0}draw()});
 draw();
